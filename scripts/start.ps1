@@ -7,12 +7,20 @@ New-Item -ItemType Directory -Force -Path $runtimePath,$logsPath | Out-Null
 if (!(Test-Path -LiteralPath (Join-Path $projectRoot '.env'))) { throw 'Run scripts/bootstrap.ps1 first.' }
 $mysqlExe = 'C:\laragon\bin\mysql\mysql-8.4.3-winx64\bin\mysqld.exe'
 $dbPort = Get-NetTCPConnection -LocalPort 3307 -State Listen -ErrorAction SilentlyContinue
+$useSqlite = $false
 if (!$dbPort) {
-    if (!(Test-Path -LiteralPath $mysqlExe)) { throw 'Set the MySQL executable path in scripts/start.ps1 or use Docker Compose.' }
+    if (!(Test-Path -LiteralPath $mysqlExe)) {
+        Write-Host 'Laragon MySQL was not found. Starting with the local sqlite database.'
+        $env:DB_ENGINE = 'sqlite'
+        if (-not $env:DJANGO_DEBUG) { $env:DJANGO_DEBUG = '1' }
+        if (-not $env:DJANGO_SECRET_KEY) { $env:DJANGO_SECRET_KEY = 'local-development-only-not-for-production' }
+        $useSqlite = $true
+    } else {
     $dataDir = ($projectRoot -replace '\\','/') + '/runtime/mysql'
     $dbProcess = Start-Process -FilePath $mysqlExe -ArgumentList '--no-defaults','--basedir=C:/laragon/bin/mysql/mysql-8.4.3-winx64',"--datadir=$dataDir",'--port=3307','--bind-address=127.0.0.1','--mysqlx=OFF',"--log-error=$($logsPath -replace '\\','/')/mysql.log" -WindowStyle Hidden -PassThru
     $dbProcess.Id | Set-Content (Join-Path $runtimePath 'mysql-process-id.txt')
     for ($attempt=0;$attempt -lt 30;$attempt++) { if(Get-NetTCPConnection -LocalPort 3307 -State Listen -ErrorAction SilentlyContinue){break};Start-Sleep -Seconds 1 }
+    }
 }
 if($DatabaseOnly){return}
 . (Join-Path $PSScriptRoot 'public-settings.ps1')
@@ -28,7 +36,14 @@ function Start-AlamutService($name,$port,$file,$arguments,$workdir) {
 $backendPath=Join-Path $projectRoot 'backend'
 $frontendPath=Join-Path $projectRoot 'frontend'
 $sitePath=Join-Path $frontendPath 'apps\site'
-Start-AlamutService 'backend' 8001 (Join-Path $backendPath '.venv\Scripts\python.exe') @('-u', (Join-Path $backendPath 'manage.py'), 'runserver','127.0.0.1:8001','--noreload') $backendPath
+$python = Join-Path $backendPath '.venv\Scripts\python.exe'
+if ($useSqlite) {
+    & $python -u (Join-Path $backendPath 'manage.py') migrate --noinput
+    if ($LASTEXITCODE -ne 0) { throw 'Migration failed.' }
+}
+& $python -u (Join-Path $backendPath 'manage.py') seed_content
+if ($LASTEXITCODE -ne 0) { throw 'Seeding articles failed.' }
+Start-AlamutService 'backend' 8001 $python @('-u', (Join-Path $backendPath 'manage.py'), 'runserver','127.0.0.1:8001','--noreload') $backendPath
 if($Dev){
     & node.exe (Join-Path $frontendPath 'scripts\prepare-site-assets.mjs')
     if($LASTEXITCODE -ne 0){throw 'Preparing local site assets failed.'}
