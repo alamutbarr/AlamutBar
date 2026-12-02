@@ -68,7 +68,7 @@ For the frontend build, use `scripts/build.ps1`; it releases running project ser
 - اجرای CI راه‌دور جزو این تحویل نیست؛ بررسی‌ها به‌صورت محلی انجام شده‌اند.
 - This was not a load test, independent penetration test, formal accessibility audit or certification of a regulated transport workflow.
 - Payment gateway, SMS/OTP/recovery delivery, insurance, government waybill and background GPS services were not connected. Manual partial payment bookkeeping and driver-started browser GPS watches while the page remains open are implemented.
-- The live `alamut.bar` hosting/domain and any undisclosed authenticated reference-panel behavior were not replicated from private access. Public visual/reference material and the requested roles informed the new implementation.
+- The live `noghtebar.ir` hosting/domain and any undisclosed authenticated reference-panel behavior were not replicated from private access. Public visual/reference material and the requested roles informed the new implementation.
 
 ## Earlier v2 verification record
 

@@ -76,15 +76,15 @@ docker compose exec backend python manage.py seed_content
 For production, use independent random values for both app keys and both MySQL passwords. Configure all five HTTPS origins before building.
 
 ```dotenv
-SITE_URL=https://alamut.bar
+SITE_URL=https://noghtebar.ir
 MULTI_APP=1
-DRIVER_URL=https://driver.alamut.bar
-OWNER_URL=https://owner.alamut.bar
-INSPECTOR_URL=https://inspector.alamut.bar
-ADMIN_URL=https://admin.alamut.bar
+DRIVER_URL=https://driver.noghtebar.ir
+OWNER_URL=https://owner.noghtebar.ir
+INSPECTOR_URL=https://inspector.noghtebar.ir
+ADMIN_URL=https://admin.noghtebar.ir
 APP_URL=
-DJANGO_ALLOWED_HOSTS=alamut.bar,driver.alamut.bar,owner.alamut.bar,inspector.alamut.bar,admin.alamut.bar,backend,127.0.0.1
-CSRF_TRUSTED_ORIGINS=https://alamut.bar,https://driver.alamut.bar,https://owner.alamut.bar,https://inspector.alamut.bar,https://admin.alamut.bar
+DJANGO_ALLOWED_HOSTS=noghtebar.ir,driver.noghtebar.ir,owner.noghtebar.ir,inspector.noghtebar.ir,admin.noghtebar.ir,backend,127.0.0.1
+CSRF_TRUSTED_ORIGINS=https://noghtebar.ir,https://driver.noghtebar.ir,https://owner.noghtebar.ir,https://inspector.noghtebar.ir,https://admin.noghtebar.ir
 DJANGO_DEBUG=0
 DEMO_ENABLED=0
 SECURE_SSL_REDIRECT=1
@@ -116,9 +116,9 @@ For HTTP validation, install `infra/nginx-acme.conf` inside nginx's `http` conte
 sudo install -d -m 0755 /var/www/alamut-acme
 sudo install -m 0644 infra/nginx-acme.conf /etc/nginx/conf.d/alamut.conf
 sudo nginx -t && sudo systemctl reload nginx
-sudo certbot certonly --webroot -w /var/www/alamut-acme --cert-name alamut.bar \
-  -d alamut.bar -d driver.alamut.bar -d owner.alamut.bar \
-  -d inspector.alamut.bar -d admin.alamut.bar
+sudo certbot certonly --webroot -w /var/www/alamut-acme --cert-name noghtebar.ir \
+  -d noghtebar.ir -d driver.noghtebar.ir -d owner.noghtebar.ir \
+  -d inspector.noghtebar.ir -d admin.noghtebar.ir
 ```
 
 Replace the temporary config once the certificate exists. Keep the challenge location for renewals and configure Certbot's renewal deploy hook to reload nginx after certificates renew. If using different hostnames, update the nginx map, `server_name` entries, certificate paths and Django origin lists.
@@ -151,7 +151,7 @@ For phone acceptance before moving the apex, make the staging addresses resolve 
 
 Old role URLs on the public site redirect to the matching subdomain. Users sign in again and reinstall their PWA from the new domain. For rollback, restore the previous service configuration and DNS routing with its matching build.
 
-Keep `/app/media` private and authorize downloads in Django. `admin.alamut.bar/django-admin/` serves the management console, including driver document reviews, shipment actions, payments, CRM, articles, tickets and last reported positions.
+Keep `/app/media` private and authorize downloads in Django. `admin.noghtebar.ir/django-admin/` serves the management console, including driver document reviews, shipment actions, payments, CRM, articles, tickets and last reported positions.
 
 Create portal accounts from a trusted terminal with `create_portal_staff`. For example, replace the example values with the operator's details:
 
@@ -203,11 +203,11 @@ Define retention, encryption, access, recovery point and recovery time requireme
 Create a root-readable `/etc/alamut/probe.env` with the following values. The webhook accepts JSON with `service`, `status` and `checks`, with an optional bearer token. Use a receiver or an adapter that accepts this format.
 
 ```dotenv
-SITE_URL=https://alamut.bar
-DRIVER_URL=https://driver.alamut.bar
-OWNER_URL=https://owner.alamut.bar
-INSPECTOR_URL=https://inspector.alamut.bar
-ADMIN_URL=https://admin.alamut.bar
+SITE_URL=https://noghtebar.ir
+DRIVER_URL=https://driver.noghtebar.ir
+OWNER_URL=https://owner.noghtebar.ir
+INSPECTOR_URL=https://inspector.noghtebar.ir
+ADMIN_URL=https://admin.noghtebar.ir
 ALAMUT_ALERT_WEBHOOK=https://alerts.example.com/alamut
 ALAMUT_ALERT_TOKEN=replace-with-the-receiver-token
 ```
@@ -234,7 +234,7 @@ This delivery has no SMS credentials, banking/insurance contracts, production ho
 - Document type checks do not replace malware scanning.
 - The public privacy/terms text is a functional draft and needs the operator's real contact, retention and business terms before public use.
 
-No changes were made to the live `alamut.bar` deployment or its accounts.
+No changes were made to the live `noghtebar.ir` deployment or its accounts.
 
 ## Release 2 configuration
 
