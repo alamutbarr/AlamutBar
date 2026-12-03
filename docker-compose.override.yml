@@ -1,0 +1,17 @@
+version: '3.8'
+services:
+  web:
+    build:
+      network: host
+  driver:
+    build:
+      network: host
+  owner:
+    build:
+      network: host
+  inspector:
+    build:
+      network: host
+  backend:
+    build:
+      network: host
