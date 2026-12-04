@@ -47,7 +47,7 @@ Start-AlamutService 'backend' 8001 $python @('-u', (Join-Path $backendPath 'mana
 if($Dev){
     & node.exe (Join-Path $frontendPath 'scripts\prepare-site-assets.mjs')
     if($LASTEXITCODE -ne 0){throw 'Preparing local site assets failed.'}
-    Start-AlamutService 'web' 3001 'node.exe' @((Join-Path $frontendPath 'node_modules\next\dist\bin\next'),'dev','--hostname','127.0.0.1','--port','3001') $sitePath
+    Start-AlamutService 'web' 3001 'node.exe' @((Join-Path $frontendPath 'node_modules\next\dist\bin\next'),'dev','--webpack','--hostname','127.0.0.1','--port','3001') $sitePath
 }else{
     $standalone=Join-Path $sitePath '.next\standalone\apps\site'
     if(!(Test-Path -LiteralPath (Join-Path $standalone 'server.js'))){throw 'Build missing. Run scripts/build.ps1 first.'}
