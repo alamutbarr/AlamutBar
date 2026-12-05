@@ -16,7 +16,7 @@ An administrative session can also open `/api/docs/`. Public API discovery does 
 3. Use same-origin credentials on subsequent requests. Obtain a fresh CSRF token before a mutation because login rotates it.
 4. `POST /auth/logout/` with CSRF ends the session.
 
-`POST /auth/register/` accepts `username,password,first_name,last_name,phone,role,company?`. Public roles are only `owner` and `driver`; accounts start unverified. `GET/PATCH /auth/me/` never lets clients change role or verification. `POST /auth/password/` requires `old_password,new_password`.
+`POST /auth/otp/request/` accepts `{phone,role}`; `POST /auth/otp/verify/` accepts `{phone,role,code,remember?}`. Verifying a new owner or driver number creates a minimal account; verifying an existing number signs into that account. Account creation does not approve any freight permissions. The old registration endpoint returns 410. `GET/PATCH /auth/me/` never lets clients change role or verification.
 
 ## Operations
 
